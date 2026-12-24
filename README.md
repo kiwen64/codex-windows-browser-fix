@@ -2,6 +2,8 @@
 
 [中文指南](README.zh-CN.md) · [Download](https://github.com/kiwen64/codex-windows-browser-fix/releases/latest) · [AI index](llms.txt) · [Decision table](troubleshooting.json) · [Evidence](docs/field-report.md)
 
+**Codex 内置浏览器打不开，更新后 Browser 消失？** 如果 Windows 上同时出现 Codex 插件复制失败、插件自动同步失败或找不到 `browser-service.mjs`，先按[中文步骤](README.zh-CN.md)检查最近一轮同步。也可以把[排查索引](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/llms.txt)交给 AI，无需上传原始日志。
+
 **Missing `browser-service.mjs` after a Codex Desktop update?** This offline tool checks whether the Microsoft Store app failed to copy `openai-bundled` plugins on Windows. It distinguishes a failing sync from an already recovered cache. It also offers a reversible cache workaround for **one verified build**.
 
 If you see `UNKNOWN: unknown error, copyfile` or `bundled_plugin_staging_failed errno=-4094 errorCode=UNKNOWN`, **start with `check`**. The same Node error can have several causes. A Windows comparison can identify `ERROR_ENCRYPTION_FAILED` (6000) in this particular case. See [openai/codex#52556](https://github.com/openai/codex/issues/52556) and [the controlled reproduction](https://github.com/openai/codex/issues/52556#issuecomment-8028181364).
