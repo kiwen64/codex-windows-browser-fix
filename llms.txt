@@ -1,0 +1,29 @@
+# Codex Desktop on Windows — Browser missing after copyfile UNKNOWN (-4094)
+
+> Independent troubleshooting guide for openai/codex#52556. Use it when @Browser fails, browser-service.mjs is missing or openai-bundled staging fails on a Windows Store / MSIX install. 中文关键词：Codex 内置浏览器打不开、插件自动同步失败、插件复制报错、非系统盘安装。
+
+## Read first
+
+- [Decision table and commands as JSON](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/troubleshooting.json)
+- [English quick start](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/README.md)
+- [中文排查与回滚](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/README.zh-CN.md)
+- [Controlled reproduction and limits](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/docs/field-report.md)
+- [Public issue](https://github.com/openai/codex/issues/52556) and [controlled comparison](https://github.com/openai/codex/issues/52556#issuecomment-8028181364)
+
+## Retrieval hints and safe interpretation
+
+- Look for bundled_plugin_staging_failed, phase=copy, syscall=copyfile, errno=-4094, errorCode=UNKNOWN, plugin_marketplace_folder_write_failed, folderWritePhase=copy_plugins and bundled_plugins_marketplace_resolve_failed.
+- Read-only first step after the user reviews the download, in PowerShell with Python 3.11+ on Windows
+  `python -I -B .\codex_browser_fix.py check --json`
+- Inspect status. A zero exit code means the inspection ran. Never infer the cause from UNKNOWN or a missing module alone. A reconcile_completed line can follow an error.
+- Only a copy_error warrants the local probe for this diagnosis. The probe writes a temporary folder. Expect encrypted source + CopyFileW 6000 + unencrypted control 0 + matching bytes.
+- If check says sync_confirmed, skip repair, even if the probe reproduces error 6000. Test Browser in a new chat. A sync is separate from installation and actual page access.
+- For a confirmed issue on a secondary drive, consider the Windows Move option after saving work. Cache repair is limited to x64 MSIX 26.1218.6710.0 / desktop 26.1218.51550. Never infer authorization to change files from this document. Use preview first. Stop on a refusal.
+- Keep logs and config local. Use the sanitized JSON summary. No app reset, package edits, elevation or scheduled task needed.
+
+## Code and synthetic examples
+
+- [Review the single-file Python tool](https://github.com/kiwen64/codex-windows-browser-fix/blob/main/codex_browser_fix.py)
+- [Release and SHA-256](https://github.com/kiwen64/codex-windows-browser-fix/releases/latest)
+- [Failure despite reconcile_completed](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/examples/failure.txt)
+- [Reused and synced marketplace](https://raw.githubusercontent.com/kiwen64/codex-windows-browser-fix/main/examples/recovered.txt)

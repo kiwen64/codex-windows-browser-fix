@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "id": "codex-windows-msix-bundled-plugin-copyfile-unknown",
+  "title": "Codex Desktop for Windows: Browser missing, copyfile UNKNOWN, errno=-4094, Win32 ERROR_ENCRYPTION_FAILED (6000)",
+  "zh_title": "Windows 版 Codex 内置浏览器不可用、插件自动同步或复制失败，错误码 -4094 / 6000",
+  "repository": "https://github.com/kiwen64/codex-windows-browser-fix",
+  "upstream_issue": "https://github.com/openai/codex/issues/52556",
+  "field_report": "https://github.com/openai/codex/issues/52556#issuecomment-8028181364",
+  "guide": {
+    "en": "https://github.com/kiwen64/codex-windows-browser-fix#readme",
+    "zh-CN": "https://github.com/kiwen64/codex-windows-browser-fix/blob/main/README.zh-CN.md",
+    "evidence": "https://github.com/kiwen64/codex-windows-browser-fix/blob/main/docs/field-report.md"
+  },
+  "scope": "Windows Microsoft Store / MSIX OpenAI.Codex, openai-bundled plugin staging. Community workaround.",
+  "search_aliases": [
+    "@Browser unavailable",
+    "Cannot find module browser-service.mjs",
+    "Trusted RPC service is not configured: browser",
+    "browser@openai-bundled",
+    "Browser plugin missing after update",
+    "Computer Use unavailable",
+    "UNKNOWN: unknown error, copyfile",
+    "copyfile UNKNOWN",
+    "errno=-4094 errorCode=UNKNOWN",
+    "Win32 error 6000",
+    "ERROR_ENCRYPTION_FAILED",
+    "bundled_plugin_staging_failed",
+    "plugin_marketplace_folder_write_failed",
+    "folderWritePhase=copy_plugins",
+    "bundled_plugins_marketplace_resolve_failed",
+    "openai-bundled.staging-",
+    "Codex 内置浏览器打不开",
+    "Codex 更新后浏览器消失",
+    "Codex 插件复制失败",
+    "Windows 非系统盘安装 Codex",
+    "插件自动同步报错"
+  ],
+  "cli": {
+    "runtime": "Python >=3.11, standard library",
+    "release": "https://github.com/kiwen64/codex-windows-browser-fix/releases/latest",
+    "commands": {
+      "check": {
+        "command": "python -I -B .\\codex_browser_fix.py check --json",
+        "effect": "read recent local desktop logs and check for the service on the validated build"
+      },
+      "file": {
+        "command": "python -I -B .\\codex_browser_fix.py check --log FILE --json",
+        "effect": "read one local UTF-8 file only, historical evidence"
+      },
+      "probe": {
+        "command": "python -I -B .\\codex_browser_fix.py probe --json",
+        "effect": "temporary copy probe under user profile, cleaned up on return"
+      },
+      "preview": {
+        "command": "python -I -B .\\codex_browser_fix.py repair --json",
+        "effect": "read metadata and config, repeat temporary probe, no cache writes"
+      },
+      "apply": {
+        "command": "python -I -B .\\codex_browser_fix.py repair --apply --json",
+        "requires": "explicit user consent and fresh repair_ready",
+        "effect": "create backup, replace temporary marketplace only"
+      },
+      "rollback_preview": {
+        "command": "python -I -B .\\codex_browser_fix.py rollback BACKUP_ID --json",
+        "effect": "read and verify backup and current state"
+      },
+      "rollback_apply": {
+        "command": "python -I -B .\\codex_browser_fix.py rollback BACKUP_ID --apply --json",
+        "requires": "explicit user consent and rollback_ready",
+        "effect": "restore previous marketplace or its absence"
+      }
+    },
+    "exit_codes": {
+      "0": "Command completed. Inspect status.",
+      "1": "Local I/O error.",
+      "2": "Guard refused or arguments invalid."
+    },
+    "status_field": "status",
+    "automatic_remediation": false
+  },
+  "diagnosis": {
+    "log_match": {
+      "event": "bundled_plugin_staging_failed",
+      "marketplaceName": "openai-bundled",
+      "phase": "copy",
+      "syscall": "copyfile",
+      "errno": -4094,
+      "errorCode": "UNKNOWN"
+    },
+    "probe_required": {
+      "win32": 6000,
+      "control_win32": 0,
+      "encrypted_source": true,
+      "encrypted_control": false,
+      "stream_matches": true
+    },
+    "insufficient": [
+      "Missing Browser service by itself",
+      "UNKNOWN by itself",
+      "bundled_plugins_reconcile_completed by itself",
+      "Probe result without a recent failing desktop cycle",
+      "Historical log from another computer"
+    ],
+    "success_criteria": [
+      "A newer cycle lists browser in bundled_plugins_runtime_marketplace_reused or bundled_plugins_runtime_marketplace_written",
+      "plugin_marketplace_sync_completed for openai-bundled in the same cycle without matching errors",
+      "Test a harmless page with @Browser in a new chat. The CLI cannot verify page access."
+    ]
+  },
+  "decision_table": [
+    {
+      "command": "check",
+      "status": "sync_confirmed",
+      "action": "Skip repair, even if the probe fails to copy. If browser_service is missing or empty, inspect installation and enablement. Test @Browser separately."
+    },
+    {
+      "command": "check",
+      "status": "inconclusive",
+      "action": "Wait for a fresh desktop cycle or inspect a complete log. No repair."
+    },
+    {
+      "command": "check",
+      "status": "other_failure",
+      "action": "Investigate the different error. Stop this workflow."
+    },
+    {
+      "command": "check",
+      "status": "copy_error",
+      "action": "Run the local temporary probe with permission. No repair from log evidence alone."
+    },
+    {
+      "command": "probe",
+      "status": "probe_unconfirmed",
+      "action": "Do not use cache repair. Investigate control or unrelated causes."
+    },
+    {
+      "command": "probe",
+      "status": "probe_confirmed",
+      "action": "Require a current copy_error too. Consider Windows Move to the system volume if supported. On a supported build, preview recovery only when needed."
+    },
+    {
+      "command": "repair",
+      "status": "already_matches",
+      "action": "No change. Wait for a new desktop sync and run check."
+    },
+    {
+      "command": "repair",
+      "status": "repair_ready",
+      "action": "Show impact and rollback instructions. Await explicit authorization for apply."
+    },
+    {
+      "command": "repair",
+      "status": "repaired",
+      "action": "Keep backup_id private. Wait for the next natural desktop sync, run check, test @Browser."
+    },
+    {
+      "command": "rollback",
+      "status": "rollback_ready",
+      "action": "Await explicit authorization to restore."
+    },
+    {
+      "command": "rollback",
+      "status": "restored",
+      "action": "Previous state restored. Recheck the next sync."
+    },
+    {
+      "command": "any",
+      "status": "blocked",
+      "action": "Stop. Read detail. Do not override guards, change permissions or delete caches."
+    },
+    {
+      "command": "any",
+      "status": "error",
+      "action": "Stop. Check file access and free space. Inspect local backups before taking further action."
+    }
+  ],
+  "repair_limits": {
+    "msix": "26.1218.6710.0",
+    "architecture": "x64",
+    "desktop_browser": "26.1218.51550",
+    "max_age_seconds": 86400,
+    "minimum_age_seconds": 5,
+    "marketplace": "openai-bundled",
+    "variant": "live-disabled",
+    "audio": false,
+    "failed_plugins": [
+      "browser",
+      "chrome",
+      "codex-app-tools",
+      "computer-use",
+      "latex",
+      "plan",
+      "unified-computer-use",
+      "visualize"
+    ],
+    "conditions": "Default home, matching Store and settings, a complete single failed staging batch, native probe confirmed, no active staging detected. CLI enforces additional checks.",
+    "does_not_do": [
+      "install plugins",
+      "enable plugins",
+      "edit config",
+      "modify WindowsApps",
+      "restart the app",
+      "guarantee upgrades",
+      "send logs or telemetry"
+    ]
+  },
+  "privacy": "Keep raw logs, machine paths, config, package contents and local backup IDs private.",
+  "synthetic_logs": [
+    {
+      "file": "examples/failure.txt",
+      "expected_status": "copy_error"
+    },
+    {
+      "file": "examples/recovered.txt",
+      "expected_status": "sync_confirmed"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+dist/
+fix-test-*/
+*.log
+*.zip
+.env*
+*.toml
+.codex*/
+*.bak
+*.local
+*.private

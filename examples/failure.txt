@@ -1,0 +1,5 @@
+2026-01-01T00:00:00.000Z info [bundled-plugins] bundled_plugins_reconcile_started reason=focus
+2026-01-01T00:00:01.000Z warning [BundledPluginsMarketplace] bundled_plugin_staging_failed errno=-4094 errorCode=UNKNOWN errorMessage="UNKNOWN: unknown error, copyfile 'SAMPLE' -> 'openai-bundled.staging-00000000-0000-4000-8000-000000000000\\plugins\\browser\\.codex-plugin\\plugin.json'" marketplaceName=openai-bundled phase=copy pluginName=browser syscall=copyfile
+2026-01-01T00:00:01.010Z warning [BundledPluginsMarketplace] plugin_marketplace_folder_write_failed folderWritePhase=copy_plugins marketplaceName=openai-bundled pluginCountAfterWrite=8
+2026-01-01T00:00:01.020Z warning [bundled-plugins] bundled_plugins_marketplace_resolve_failed
+2026-01-01T00:00:02.000Z info [bundled-plugins] bundled_plugins_reconcile_completed reason=focus

@@ -1,0 +1,4 @@
+2026-01-01T00:10:00.000Z info [bundled-plugins] bundled_plugins_reconcile_started reason=focus
+2026-01-01T00:10:01.000Z info [BundledPluginsMarketplace] bundled_plugins_runtime_marketplace_reused pluginCount=8 pluginNames=["codex-app-tools","browser","unified-computer-use","chrome","computer-use","latex","plan","visualize"]
+2026-01-01T00:10:02.000Z info [BundledPluginsMarketplace] plugin_marketplace_sync_completed marketplaceName=openai-bundled pluginCount=8
+2026-01-01T00:10:02.100Z info [bundled-plugins] bundled_plugins_reconcile_completed reason=focus
